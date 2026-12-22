@@ -1,0 +1,133 @@
+diff --git a/im2flow2act/diffusion_policy/utility/evaluation.py b/im2flow2act/diffusion_policy/utility/evaluation.py
+index a64a6a3..e08aafd 100644
+--- a/im2flow2act/diffusion_policy/utility/evaluation.py
++++ b/im2flow2act/diffusion_policy/utility/evaluation.py
+@@ -50,6 +50,14 @@ def build_evaluation_environment(env_cfg, info, qpos, qvel):
+         env = hydra.utils.instantiate(
+             env_cfg.env,
+         )
++    elif "env" in info and info["env"] == "RealPickPlay":
++        env_cfg.env._target_ = (
++            "im2flow2act.simulation_env.environment.task.pickNplace.PickNPlacePlay"
++        )
++        env = hydra.utils.instantiate(
++            env_cfg.env,
++            object_name=info["object_name"],
++        )
+     elif "env" in info and info["env"] == "RealOpen":
+         env_cfg.env._target_ = "im2flow2act.simulation_env.environment.task.open.Open"
+         env = hydra.utils.instantiate(
+@@ -504,6 +512,8 @@ def evaluate_flow_diffusion_policy_from_generated_flow(
+     result_save_path,
+     flow_generator_additional_args,
+     seed=42,
++    action_chunks=25,
++    manual_review=False,
+ ):
+     torch.manual_seed(seed)
+     np.random.seed(seed)
+@@ -679,7 +689,7 @@ def evaluate_flow_diffusion_policy_from_generated_flow(
+                 torch.tensor(current_flow[:, 0, :]).cuda().unsqueeze(0)
+             )  # (1,N,3)
+             target_flow = torch.zeros((1, target_flow_horizon))
+-            for step in range(25):
++            for step in range(action_chunks):
+                 prop_seq = (
+                     torch.from_numpy(np.concatenate(prop_deque, axis=0))
+                     .unsqueeze(0)
+@@ -770,7 +780,7 @@ def evaluate_flow_diffusion_policy_from_generated_flow(
+                     current_flow = (
+                         torch.tensor(current_flow[:, 0, :]).cuda().unsqueeze(0)
+                     )  # (1,N,3)
+-                if env.check_success():
++                if not manual_review and env.check_success():
+                     print("task success!")
+                     success_count += 1
+                     break
+@@ -793,6 +803,8 @@ def evaluate_flow_diffusion_policy_from_generated_flow(
+                 ),
+                 online_point_tracking,
+             )
++        if manual_review:
++            continue
+         with open(
+             os.path.join(buffer_result_save_path, "success_count.json"), "w"
+         ) as f:
+@@ -800,6 +812,8 @@ def evaluate_flow_diffusion_policy_from_generated_flow(
+         success_count_dict[f"buffer_{os.path.basename(data_dir)}"] = success_count
+ 
+     model.train()
++    if manual_review:
++        return
+     # dump the success count dict into json and save
+     with open(os.path.join(result_save_path, "success_count.json"), "w") as f:
+         json.dump(success_count_dict, f)
+diff --git a/im2flow2act/simulation_env/environment/task/pickNplace.py b/im2flow2act/simulation_env/environment/task/pickNplace.py
+index cdf2bf4..7b0f720 100644
+--- a/im2flow2act/simulation_env/environment/task/pickNplace.py
++++ b/im2flow2act/simulation_env/environment/task/pickNplace.py
+@@ -14,6 +14,19 @@ from im2flow2act.simulation_env.environment.utlity.robot_utlity import (
+ file_dir = os.path.dirname(os.path.abspath(__file__))
+ 
+ 
++# The released simulated-play buffer records a short logical object name, but
++# the environment source release only retained the fixed-mug evaluation task.
++# These are the six meshes used by the 3,000 rigid play episodes.
++PLAY_OBJECT_MODELS = {
++    "lamp": "3D_Dollhouse_Lamp",
++    "long_box": "Canon_225226_Ink_Cartridges_BlackColor_Cyan_Magenta_Yellow_6_count",
++    "mug": "ACE_Coffee_Mug_Kristen_16_oz_cup_scale",
++    "pan": "Chefmate_8_Frypan",
++    "shoes": "11pro_SL_TRX_FG",
++    "toy_car": "MINI_EXCAVATOR",
++}
++
++
+ class PickNPlace(TableTopUR5WSG50FinrayEnv):
+     def __init__(
+         self,
+@@ -202,3 +215,44 @@ class PickNPlace(TableTopUR5WSG50FinrayEnv):
+         for k, v in object_link_state.items():
+             object_links_quat.append(v.pose.orientation)
+         return quat2euler(object_links_quat[-1].astype(np.float32))
++
++
++class PickNPlacePlay(PickNPlace):
++    """Reconstruct a released ``RealPickPlay`` episode.
++
++    Unlike the evaluation environment, rigid play contains one free object and
++    no free target plate, which gives the recorded 15-element qpos layout.  The
++    recorded qpos overwrites the arbitrary setup pose after construction.
++    """
++
++    def __init__(self, object_name, **kwargs):
++        if object_name not in PLAY_OBJECT_MODELS:
++            expected = ", ".join(sorted(PLAY_OBJECT_MODELS))
++            raise ValueError(
++                f"unknown rigid-play object {object_name!r}; expected one of {expected}"
++            )
++        # MujocoEnv.__init__ calls setup_objs(), so this must be assigned first.
++        self.play_object_name = object_name
++        super().__init__(**kwargs)
++
++    def setup_objs(self, world_model):
++        asset_name = PLAY_OBJECT_MODELS[self.play_object_name]
++        object_model = mjcf.from_path(
++            os.path.normpath(
++                os.path.join(
++                    file_dir,
++                    "../mujoco/asset/mujoco_scanned_objects/train",
++                    asset_name,
++                    "model.xml",
++                )
++            )
++        )
++        object_model.model = self.play_object_name
++        self.add_obj_from_model(
++            world_model,
++            object_model,
++            position=(0.58, 0.0, 0.05),
++            quat=R.from_euler("z", 0).as_quat()[[3, 0, 1, 2]],
++            add_freejoint=True,
++        )
++        self.selected_object = self.play_object_name

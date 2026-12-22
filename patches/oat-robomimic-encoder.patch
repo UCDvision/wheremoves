@@ -1,0 +1,14 @@
+diff --git a/oat/perception/robomimic_vision_encoder.py b/oat/perception/robomimic_vision_encoder.py
+--- a/oat/perception/robomimic_vision_encoder.py
++++ b/oat/perception/robomimic_vision_encoder.py
+@@ -24,2 +24,3 @@ class RobomimicRgbEncoder(BaseObservationEncoder):
+         share_rgb_model: bool=False,
++        pretrained: bool=True,
+     ):
+@@ -58,3 +59,5 @@ class RobomimicRgbEncoder(BaseObservationEncoder):
+                 backbone_kwargs={
+-                    'input_channels': shape[0],
++                    'input_channel': shape[0],
++                    # Use one encoder per camera.
++                    'pretrained': pretrained,
+                     'input_coord_conv': False,
