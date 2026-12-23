@@ -4,7 +4,7 @@
 
 Om Khangaonkar, Ahmadreza Moradipari, Kyungtae Han, Shatadal Mishra, Soheil Kolouri, and Hamed Pirsiavash
 
-[Project and demos](https://reachomk.github.io/wheremoves/) · [Model checkpoints](https://huggingface.co/reachomk/wheremoves-models) · [Training and evaluation data](https://huggingface.co/datasets/reachomk/wheremoves-data)
+[Paper on arXiv](https://arxiv.org/abs/2612.36837) · [Project and demos](https://reachomk.github.io/wheremoves/) · [Model checkpoints](https://huggingface.co/reachomk/wheremoves-models) · [Training and evaluation data](https://huggingface.co/datasets/reachomk/wheremoves-data)
 
 WhereMoves predicts representative pixels and groups other pixels by their anticipated motion. A trajectory world-action model forecasts the representative points and transfers their displacements within each group to condition a robot policy.
 
@@ -24,6 +24,23 @@ The evaluation scripts build tables and plots from your runs. You can use the re
 ## Extract a RoboCasa trajectory window
 
 [robocasa_trajectories/](robocasa_trajectories/) is a standalone tool for retrieving simulator ground-truth tracks from a **video ID**, **zero-based frame index**, and **horizon length**. It reads saved RoboCasa v0.2 states and meshes and returns world-space 3D tracks for the visible pixels of the requested camera. A horizon of 33 includes the query frame and 32 future states.
+
+## Citation
+
+```bibtex
+@misc{khangaonkar_wheremoves,
+  title = {{WhereMoves}: Informative and Efficient Point Trajectory {WAMs}
+           by Anticipating Where Motion Will Occur},
+  author = {Khangaonkar, Om and Moradipari, Ahmadreza and
+            Han, Kyungtae and Mishra, Shatadal and
+            Kolouri, Soheil and Pirsiavash, Hamed},
+  year = {2026},
+  eprint = {2612.36837},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.36837}
+}
+```
 
 ## License
 
