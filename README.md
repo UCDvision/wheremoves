@@ -6,8 +6,6 @@ Om Khangaonkar, Ahmadreza Moradipari, Kyungtae Han, Shatadal Mishra, Soheil Kolo
 
 [Paper on arXiv](https://arxiv.org/abs/2612.36837) · [Project page](https://reachomk.github.io/wheremoves/) · [Model checkpoints](https://huggingface.co/reachomk/wheremoves-models) · [Training and evaluation data](https://huggingface.co/datasets/reachomk/wheremoves-data)
 
-WhereMoves predicts representative pixels and groups other pixels by their anticipated motion. A trajectory world-action model forecasts the representative points and transfers their displacements within each group to condition a robot policy.
-
 ## Reproduce the paper
 
 1. [Download prepared data or build it from the upstream datasets](paper/README.md#1-download-and-prepare-the-data)
