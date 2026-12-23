@@ -28,17 +28,14 @@ The evaluation scripts build tables and plots from your runs. You can use the re
 ## Citation
 
 ```bibtex
-@misc{khangaonkar_wheremoves,
-  title = {{WhereMoves}: Informative and Efficient Point Trajectory {WAMs}
-           by Anticipating Where Motion Will Occur},
-  author = {Khangaonkar, Om and Moradipari, Ahmadreza and
-            Han, Kyungtae and Mishra, Shatadal and
-            Kolouri, Soheil and Pirsiavash, Hamed},
-  year = {2026},
-  eprint = {2612.36837},
-  archivePrefix = {arXiv},
-  primaryClass = {cs.CV},
-  url = {https://arxiv.org/abs/2612.36837}
+@article{khangaonkar2026wheremoves,
+  title={{WhereMoves}: Informative and Efficient Point Trajectory
+         {WAMs} by Anticipating Where Motion Will Occur},
+  author={Khangaonkar, Om and Moradipari, Ahmadreza and
+          Han, Kyungtae and Mishra, Shatadal and
+          Kolouri, Soheil and Pirsiavash, Hamed},
+  journal={arXiv preprint arXiv:2612.36837},
+  year={2026}
 }
 ```
 
