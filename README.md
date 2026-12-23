@@ -27,8 +27,8 @@ The evaluation scripts build tables and plots from your runs. You can use the re
 
 ```bibtex
 @article{khangaonkar2026wheremoves,
-  title={{WhereMoves}: Informative and Efficient Point Trajectory
-         {WAMs} by Anticipating Where Motion Will Occur},
+  title={WhereMoves: Informative and Efficient Point Trajectory
+         WAMs by Anticipating Where Motion Will Occur},
   author={Khangaonkar, Om and Moradipari, Ahmadreza and
           Han, Kyungtae and Mishra, Shatadal and
           Kolouri, Soheil and Pirsiavash, Hamed},
